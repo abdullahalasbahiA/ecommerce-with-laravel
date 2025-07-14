@@ -13,15 +13,15 @@ class TrackVisitsMiddleware
 {
     public function handle(Request $request, Closure $next): Response
     {
-        // Step 1: Generate a unique hash for the visitor (IP + User Agent)
-        $visitorHash = Hash::make($request->ip() . $request->userAgent());
+        // Generate a STABLE fingerprint (not hashed)
+        $fingerprint = $request->ip() . $request->userAgent();
 
-        // Step 2: Find or create the unique visitor
+        // Find or create the visitor
         $visitor = Visitor::firstOrCreate(
-            ['visitor_hash' => $visitorHash],
+            ['fingerprint' => $fingerprint], // Match by raw fingerprint
             [
                 'ip' => $request->ip(),
-                'country' => $this->getCountryFromIP($request->ip()) // See Step 3
+                'country' => $this->getCountryFromIP($request->ip())
             ]
         );
 

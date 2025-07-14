@@ -38,7 +38,7 @@
                             </td> --}}
 
                                 <td>
-                                    @if (auth()->id() == 3)
+                                    @if (auth()->id() == 1)
                                         <form action="{{ route('payments.updateStatus', $payment) }}" method="POST">
                                             @csrf
                                             @method('PUT')

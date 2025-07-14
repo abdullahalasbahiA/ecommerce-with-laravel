@@ -13,7 +13,7 @@ return new class extends Migration
     {
         Schema::create('visitors', function (Blueprint $table) {
             $table->id();
-            $table->string('visitor_hash')->unique(); // Unique identifier (IP + User Agent)
+            $table->string('fingerprint')->unique(); // Raw fingerprint
             $table->string('ip')->nullable();
             $table->string('country')->nullable();
             $table->timestamps();

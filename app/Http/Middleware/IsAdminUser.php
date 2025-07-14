@@ -15,7 +15,7 @@ class IsAdminUser
      */
     public function handle($request, Closure $next)
     {
-        if (auth()->check() && auth()->id() == 3) {
+        if (auth()->check() && auth()->id() == 1) {
             return $next($request);
         }
 
