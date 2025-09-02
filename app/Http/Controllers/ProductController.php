@@ -22,9 +22,11 @@ class ProductController extends Controller
         ]);
     }
 
+    // Reflection: I am using route model binding (Product $product) which already gives me the product instance
+    // [no need for calling Product::find() again]
     public function show(Product $product)
     {
-        return view('products.show');
+        return view('products.show', ['product' => $product]);
     }
 
     public function create()

@@ -143,6 +143,7 @@ public function success(Request $request)
                 foreach (session('cart_items') as $item) {
                     PaymentItem::create([
                         'payment_id' => $payment->id,
+                        'product_id' => $item['product_id'],
                         'product_name' => $item['name'],
                         'quantity' => $item['quantity'],
                         'price' => $item['price'],

@@ -6,12 +6,12 @@
             <div class="lg:w-1/2">
                 <!-- Main Image -->
                 <div class="bg-white rounded-lg overflow-hidden mb-4">
-                    <img src="{{ asset('images/item1.png') }}" style="height: 500px" alt="Product"
+                    <img src="{{ asset('storage/' . $product->image_url) }}" style="height: auto" alt="Product"
                         class="w-full object-contain">
                 </div>
 
                 <!-- Thumbnails -->
-                <div class="grid grid-cols-5 gap-2">
+                {{-- <div class="grid grid-cols-5 gap-2">
                     <div class="cursor-pointer border-2 border-transparent hover:border-blue-500 rounded">
                         <img src="{{ asset('images/item1.png') }}" alt="Thumbnail 1" class="w-full h-20 object-contain">
                     </div>
@@ -28,12 +28,15 @@
                         <img src="{{ asset('images/item5.webp') }}" alt="Thumbnail 4"
                             class="w-full h-20 object-contain">
                     </div>
-                </div>
+                </div> --}}
             </div>
 
             <!-- Product Details -->
             <div class="lg:w-1/2 mt-6 lg:mt-0">
-                <h1 class="text-2xl md:text-3xl font-bold text-gray-900 mb-2">Noble Audio Sultan In-Ear Headphones</h1>
+                <h1 class="text-2xl md:text-3xl font-bold text-gray-900 mb-2">
+                    {{-- product name --}}
+                    {{ $product->name }}
+                </h1>
 
                 <!-- Rating -->
                 <div class="flex items-center mb-4">
@@ -49,14 +52,14 @@
 
                 <!-- Price -->
                 <div class="mb-6">
-                    <span class="text-3xl font-bold text-gray-900">$3,999</span>
-                    <span class="text-sm text-gray-500 line-through ml-2">$4,299</span>
-                    <span class="bg-blue-100 text-blue-800 text-xs font-semibold ml-2 px-2.5 py-0.5 rounded">7%
-                        OFF</span>
+                    <span class="text-3xl font-bold text-gray-900">${{ $product->price }}</span>
+                    {{-- <span class="text-sm text-gray-500 line-through ml-2">$4,299</span> --}}
+                    {{-- <span class="bg-blue-100 text-blue-800 text-xs font-semibold ml-2 px-2.5 py-0.5 rounded">7% --}}
+                        {{-- OFF</span> --}}
                 </div>
 
                 <!-- Color Options -->
-                <div class="mb-6">
+                {{-- <div class="mb-6">
                     <h3 class="text-sm font-medium text-gray-900 mb-2">Color</h3>
                     <div class="flex space-x-2">
                         <button
@@ -77,17 +80,17 @@
                             class="w-12 text-center border-t border-b border-gray-200 py-1">
                         <button class="bg-gray-200 px-3 py-1 rounded-r focus:outline-none">+</button>
                     </div>
-                </div>
+                </div> --}}
 
                 <!-- Buttons -->
                 <div class="flex space-x-4 mb-8">
-                    <button
+                    {{-- <button class="add-to-cart bg-blue-500 hover:bg-blue-600 text-white px-4 
+                    py-2 rounded" data-product-id="${product.id}">
+                        Add
+                    </button> --}}
+                    <button data-product-id="${product.id}"
                         class="flex-1 bg-blue-600 hover:bg-blue-700 text-white py-3 px-4 rounded-lg font-medium transition duration-300">
                         Add to Cart
-                    </button>
-                    <button
-                        class="flex-1 bg-gray-200 hover:bg-gray-300 text-gray-800 py-3 px-4 rounded-lg font-medium transition duration-300">
-                        Buy Now
                     </button>
                 </div>
 

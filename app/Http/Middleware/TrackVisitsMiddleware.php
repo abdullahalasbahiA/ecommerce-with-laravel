@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Models\User;
 use Closure;
 use App\Models\Visit;
 use App\Models\Visitor;
@@ -13,6 +14,20 @@ class TrackVisitsMiddleware
 {
     public function handle(Request $request, Closure $next): Response
     {
+        // Skip if:
+        // 1. It's an API/Ajax request
+        // 2. Not a GET request 
+        // 3. Request is for internal routes (like fetch-cart)
+        if (
+            $request->ajax() ||
+            !$request->isMethod('get') ||
+            $request->is('api/*') ||
+            $request->is('fetch-cart') ||
+            $request->is('search')
+        ) {
+            return $next($request);
+        }
+
         // Generate a STABLE fingerprint (not hashed)
         $fingerprint = $request->ip() . $request->userAgent();
 

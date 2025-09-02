@@ -8,6 +8,7 @@ use App\Models\Payment;
 use App\Models\Visit;
 use App\Models\Visitor;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class DashboardController extends Controller
 {
@@ -40,41 +41,85 @@ class DashboardController extends Controller
         =======================================================================================
         */
 
-$days = 30;
-    $range = now()->subDays($days);
+        $days = 30;
+        $range = now()->subDays($days);
 
-    // Get visitors data
-    $visitors = Visitor::selectRaw('DATE(created_at) as date, COUNT(*) as count')
-        ->where('created_at', '>=', $range)
-        ->groupBy('date')
-        ->orderBy('date')
-        ->pluck('count', 'date');
+        // Get visitors data
+        $visitors = Visitor::selectRaw('DATE(created_at) as date, COUNT(*) as count')
+            ->where('created_at', '>=', $range)
+            ->groupBy('date')
+            ->orderBy('date')
+            ->pluck('count', 'date');
 
-    // Get visits data
-    $visits = Visit::selectRaw('DATE(created_at) as date, COUNT(*) as count')
-        ->where('created_at', '>=', $range)
-        ->groupBy('date')
-        ->orderBy('date')
-        ->pluck('count', 'date');
+        // Get visits data
+        $visits = Visit::selectRaw('DATE(created_at) as date, COUNT(*) as count')
+            ->where('created_at', '>=', $range)
+            ->groupBy('date')
+            ->orderBy('date')
+            ->pluck('count', 'date');
 
-    // Get completed orders
-    $orders = Payment::where('status', 'completed')
-        ->selectRaw('DATE(created_at) as date, COUNT(*) as count')
-        ->where('created_at', '>=', $range)
-        ->groupBy('date')
-        ->orderBy('date')
-        ->pluck('count', 'date');
+        // Get completed orders
+        $orders = Payment::where('status', 'completed')
+            ->selectRaw('DATE(created_at) as date, COUNT(*) as count')
+            ->where('created_at', '>=', $range)
+            ->groupBy('date')
+            ->orderBy('date')
+            ->pluck('count', 'date');
 
-    // Generate date range
-    $dates = collect();
-    for ($i = $days; $i >= 0; $i--) {
-        $dates->push(now()->subDays($i)->format('Y-m-d'));
-    }
+        // Generate date range
+        $dates = collect();
+        for ($i = $days; $i >= 0; $i--) {
+            $dates->push(now()->subDays($i)->format('Y-m-d'));
+        }
 
-    // Fill missing dates with 0
-    $visitors = $dates->mapWithKeys(fn ($date) => [$date => $visitors[$date] ?? 0]);
-    $visits = $dates->mapWithKeys(fn ($date) => [$date => $visits[$date] ?? 0]);
-    $orders = $dates->mapWithKeys(fn ($date) => [$date => $orders[$date] ?? 0]);
+
+        // Date ranges
+        $days = 30;
+        $currentPeriod = now()->subDays($days);
+        $previousPeriod = now()->subDays($days * 2); // Previous 30-day period
+
+        // 1. Get chart data (your existing code)
+        $visitors = Visitor::selectRaw('DATE(created_at) as date, COUNT(*) as count')
+            ->where('created_at', '>=', $currentPeriod)
+            ->groupBy('date')
+            ->pluck('count', 'date');
+
+        // 2. Calculate summary statistics
+        $totalVisitors = Visitor::where('created_at', '>=', $currentPeriod)->count();
+        $totalOrders = Payment::where('status', 'completed')
+            ->where('created_at', '>=', $currentPeriod)
+            ->count();
+        // $totalRevenue = Payment::where('status', 'completed')
+        //     ->where('created_at', '>=', $currentPeriod)
+        //     ->sum('total_amount');
+        $aov = $totalOrders > 0 ? $totalRevenue / $totalOrders : 0;
+
+        // 3. Calculate percentage changes
+        $prevVisitors = Visitor::whereBetween('created_at', [$previousPeriod, $currentPeriod])->count();
+        $visitorChange = $prevVisitors > 0 ? round(($totalVisitors - $prevVisitors) / $prevVisitors * 100) : 0;
+
+        // Fill missing dates with 0
+        $visitors = $dates->mapWithKeys(fn($date) => [$date => $visitors[$date] ?? 0]);
+        $visits = $dates->mapWithKeys(fn($date) => [$date => $visits[$date] ?? 0]);
+        $orders = $dates->mapWithKeys(fn($date) => [$date => $orders[$date] ?? 0]);
+
+
+
+        /*
+        ========================================================================================
+        =================================== [ Top Products ] ===================================
+        ========================================================================================
+        */
+        $topProducts = DB::table('payment_items')
+            ->join('payments', 'payment_items.payment_id', '=', 'payments.id')
+            ->select('payment_items.product_name', DB::raw('SUM(payment_items.quantity) as total_quantity'))
+            ->whereRaw('LOWER(payments.status) = ?', ['completed']) // case-insensitive
+            ->groupBy('payment_items.product_name')
+            ->orderByDesc('total_quantity')
+            ->limit(5)
+            ->get();
+
+
 
         return view('admin.dashboard', compact(
             'completedPayments',
@@ -83,7 +128,16 @@ $days = 30;
             'paymentStatuses',
             'paymentCounts',
             'totalPayments',
-            'totalRevenue','visitors', 'visits', 'orders', 'dates'
+            'totalRevenue',
+            'visitors',
+            'totalVisitors',
+            'totalOrders',
+            'aov',
+            'visitorChange',
+            'visits',
+            'orders',
+            'dates',
+            'topProducts'
         ));
     }
 

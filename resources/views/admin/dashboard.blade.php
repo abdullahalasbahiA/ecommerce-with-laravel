@@ -30,6 +30,53 @@
             <canvas id="statusPieChart" width="400" height="200"></canvas>
         </div>
 
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6 row mb-4">
+            <!-- Unique Visitors Card -->
+            <div class="bg-white shadow p-4 rounded-xl col-md-4 mb-3">
+                <div class="card shadow-sm h-100">
+                    <div class="card-body text-center">
+                        <h6 class="text-muted">UNIQUE VISITORS</h6>
+                        <h2 class="text-primary">{{ number_format($totalVisitors ?? 0) }}</h2>
+                        {{-- <small class="{{ ($visitorChange ?? 0) >= 0 ? 'text-success' : 'text-danger' }}">
+                            {{ ($visitorChange ?? 0) >= 0 ? '↑' : '↓' }}
+                            {{ abs($visitorChange ?? 0) }}%
+                        </small> --}}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Average Order Value Card -->
+            <div class="bg-white shadow p-4 rounded-xl col-md-4 mb-3">
+                <div class="card shadow-sm h-100">
+                    <div class="card-body text-center">
+                        <h6 class="text-muted">AVG ORDER VALUE</h6>
+                        <h2 class="text-info">{{ number_format($aov ?? 0, 2) }}</h2>
+                        {{-- <small class="{{ ($aovChange ?? 0) >= 0 ? 'text-success' : 'text-danger' }}">
+                            {{ ($aovChange ?? 0) >= 0 ? '↑' : '↓' }}
+                            {{ abs($aovChange ?? 0) }}%
+                        </small> --}}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
+<div class="bg-white p-6 shadow rounded-xl mt-6">
+    <h2 class="text-lg font-semibold mb-4">Top 5 Products Purchased</h2>
+    <ul class="space-y-2">
+        @forelse ($topProducts as $product)
+            <li class="flex justify-between border-b pb-2">
+                <span>{{ $product->product_name }}</span>
+                <span class="font-semibold text-gray-700">{{ $product->total_quantity }} sold</span>
+            </li>
+        @empty
+            <li>No products purchased yet.</li>
+        @endforelse
+    </ul>
+</div>
+
+
+
         <div class="bg-white p-6 shadow rounded-xl mt-6 chart-container" style="height: 400px; width: 100%">
             <h2 class="text-lg font-semibold mb-4">Payment Status Distribution</h2>
             <canvas id="analyticsChart"></canvas>

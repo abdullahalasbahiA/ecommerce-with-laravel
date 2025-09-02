@@ -46,7 +46,9 @@ async function searchCars(page = 1) {
             <div class="p-4">
                 <!-- Product Name -->
                 <h3 class="text-lg font-semibold text-gray-800 mb-1 truncate">
-                    ${product.name}
+                    <a href="/products/${product.id}" class="hover:underline">
+                        ${product.name}
+                    </a>
                 </h3>
                 
                 <!-- Star Ratings -->
@@ -180,9 +182,11 @@ function clearFilters() {
     // Reset all form inputs
     document.getElementById("price_min").value = "";
     document.getElementById("price_max").value = "";
-    document.querySelectorAll('input[name="features[]"]').forEach((checkbox) => {
-        checkbox.checked = false;
-    });
+    document
+        .querySelectorAll('input[name="features[]"]')
+        .forEach((checkbox) => {
+            checkbox.checked = false;
+        });
 
     // Clear URL parameters
     window.history.pushState({}, "", "/productsSearch");

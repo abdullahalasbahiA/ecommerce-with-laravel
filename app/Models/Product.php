@@ -36,20 +36,25 @@ class Product extends Model
         return $this->belongsToMany(Color::class);
     }
 
+    public function reviews()
+    {
+        return $this->hasMany(Review::class);
+    }
+
     public function scopeSearch($query, $term)
     {
         $term = "%$term%";
-        $query->where(function($query) use ($term) {
+        $query->where(function ($query) use ($term) {
             $query->where('name', 'like', $term)
-                  ->orWhere('description', 'like', $term);
+                ->orWhere('description', 'like', $term);
         });
     }
 
     public function scopeWithBrand($query, $brands)
     {
         if (!$brands) return $query;
-        
-        return $query->whereHas('brands', function($q) use ($brands) {
+
+        return $query->whereHas('brands', function ($q) use ($brands) {
             $q->whereIn('brands.id', $brands);
         });
     }
@@ -57,8 +62,8 @@ class Product extends Model
     public function scopeWithType($query, $types)
     {
         if (!$types) return $query;
-        
-        return $query->whereHas('types', function($q) use ($types) {
+
+        return $query->whereHas('types', function ($q) use ($types) {
             $q->whereIn('product_types.id', $types);
         });
     }
@@ -66,8 +71,8 @@ class Product extends Model
     public function scopeWithFeature($query, $features)
     {
         if (!$features) return $query;
-        
-        return $query->whereHas('features', function($q) use ($features) {
+
+        return $query->whereHas('features', function ($q) use ($features) {
             $q->whereIn('features.id', $features);
         });
     }
@@ -75,8 +80,8 @@ class Product extends Model
     public function scopeWithColor($query, $colors)
     {
         if (!$colors) return $query;
-        
-        return $query->whereHas('colors', function($q) use ($colors) {
+
+        return $query->whereHas('colors', function ($q) use ($colors) {
             $q->whereIn('colors.id', $colors);
         });
     }
@@ -84,11 +89,10 @@ class Product extends Model
     public function scopePriceRange($query, $min, $max)
     {
         if (!$min && !$max) return $query;
-        
+
         if ($min) $query->where('price', '>=', $min);
         if ($max) $query->where('price', '<=', $max);
-        
+
         return $query;
     }
-
 }
