@@ -41,6 +41,16 @@ class Product extends Model
         return $this->hasMany(Review::class);
     }
 
+    public function ratings()
+    {
+        return $this->hasMany(Rating::class);
+    }
+
+    public function averageRating()
+    {
+        return $this->ratings()->avg('rating');
+    }
+
     public function scopeSearch($query, $term)
     {
         $term = "%$term%";

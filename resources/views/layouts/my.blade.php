@@ -239,6 +239,8 @@
         </div>
     </div>
 
+    {{-- for rating --}}
+    <script src="//unpkg.com/alpinejs" defer></script>
     <script src="{{ asset('js/ajax_search.js') }}" defer></script>
     <script src="{{ asset('js/cart.js') }}" defer></script>
 </body>

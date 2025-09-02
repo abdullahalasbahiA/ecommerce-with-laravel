@@ -7,6 +7,7 @@ use App\Http\Controllers\PaypalController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ProductSearchController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\RatingController;
 use App\Models\Product;
 use Illuminate\Support\Facades\Route;
 
@@ -22,6 +23,8 @@ Route::post('/products', [ProductController::class, 'store'])->name('products.st
 Route::delete('/products/{product}', [ProductController::class, 'destroy'])->name('products.destroy');
 Route::get('/products/{product}/edit', [ProductController::class, 'edit'])->name('products.edit');
 Route::put('/products/{product}', [ProductController::class, 'update'])->name('products.update');
+
+Route::post('/products/{product}/rate', [RatingController::class, 'store'])->name('products.rate')->middleware('auth');
 
 
 // Comment Rate

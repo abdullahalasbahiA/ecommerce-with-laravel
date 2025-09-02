@@ -55,7 +55,7 @@
                     <span class="text-3xl font-bold text-gray-900">${{ $product->price }}</span>
                     {{-- <span class="text-sm text-gray-500 line-through ml-2">$4,299</span> --}}
                     {{-- <span class="bg-blue-100 text-blue-800 text-xs font-semibold ml-2 px-2.5 py-0.5 rounded">7% --}}
-                        {{-- OFF</span> --}}
+                    {{-- OFF</span> --}}
                 </div>
 
                 <!-- Color Options -->
@@ -122,6 +122,52 @@
                 </div>
             </div>
         </div>
+
+        {{-- Start RATING --}}
+        <h2 class="text-2xl font-bold">{{ $product->name }}</h2>
+        <p class="mt-2">Average Rating: ⭐ {{ number_format($product->averageRating(), 1) }}/5</p>
+
+        @if (auth()->check())
+            <form action="{{ route('products.rate', $product->id) }}" method="POST">
+    @csrf
+
+    <div 
+        x-data="{ rating: {{ $userRating->rating ?? 0 }}, hover: 0 }" 
+        class="flex items-center space-x-1 text-3xl cursor-pointer text-gray-300"
+    >
+        @for ($i = 1; $i <= 5; $i++)
+            <svg 
+                xmlns="http://www.w3.org/2000/svg" 
+                viewBox="0 0 24 24"
+                class="w-8 h-8"
+                :class="{
+                    'text-yellow-400': (hover >= {{ $i }} || rating >= {{ $i }}),
+                    'text-gray-300': (hover < {{ $i }} && rating < {{ $i }})
+                }"
+                @mouseenter="hover = {{ $i }}"
+                @mouseleave="hover = 0"
+                @click="rating = {{ $i }}; $refs.ratingInput.value = rating"
+                fill="currentColor"
+            >
+                <path d="M12 .587l3.668 7.568L24 9.423l-6 5.849L19.335 24 12 19.771 4.665 24 6 15.272 0 9.423l8.332-1.268z"/>
+            </svg>
+        @endfor
+
+        {{-- Hidden input that actually submits the rating --}}
+        <input type="hidden" name="rating" x-ref="ratingInput" :value="rating">
+    </div>
+
+    <button 
+        type="submit" 
+        class="mt-3 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
+    >
+        Submit Rating
+    </button>
+</form>
+        @else
+            <p class="mt-3 text-gray-500"><a href="{{ route('login') }}" class="text-blue-600">Login</a> to rate</p>
+        @endif
+        {{-- --end RATING --}}
 
         <!-- Reviews Section -->
         <div class="mt-16 border-t border-gray-200 pt-8">

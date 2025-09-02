@@ -26,7 +26,11 @@ class ProductController extends Controller
     // [no need for calling Product::find() again]
     public function show(Product $product)
     {
-        return view('products.show', ['product' => $product]);
+        $userRating = auth()->check()
+            ? $product->ratings()->where('user_id', auth()->id())->first()
+            : null;
+
+        return view('products.show', compact('product', 'userRating'));
     }
 
     public function create()
